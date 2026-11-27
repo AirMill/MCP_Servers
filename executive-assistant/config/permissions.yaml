@@ -1,0 +1,49 @@
+# Permission policy for the executive assistant.
+#
+# Tiers:
+#   auto     - the tool runs immediately
+#   approval - the tool only QUEUES the action; a human must approve it out-of-band
+#              (POST /approvals/<id>/approve, or `python -m core.approvals approve <id>`).
+#              Claude cannot approve its own requests: there is no MCP tool for it.
+#
+# Anything not listed falls back to default_tier (fail closed).
+default_tier: approval
+
+tools:
+  # email
+  email_search: auto
+  email_read: auto
+  email_create_draft: auto
+  email_list_drafts: auto
+  email_send_draft: approval
+  # calendar
+  calendar_list_events: auto
+  calendar_find_free_slots: auto
+  calendar_create_event: auto
+  calendar_delete_event: approval
+  # reminders
+  reminders_create: auto
+  reminders_list: auto
+  reminders_cancel: auto
+  # internal database
+  db_save_note: auto
+  db_search_notes: auto
+  db_add_contact: auto
+  db_find_contacts: auto
+  # github
+  github_list_issues: auto
+  github_list_pull_requests: auto
+  github_create_issue: approval
+  # linkedin
+  linkedin_lookup_profile: auto
+  linkedin_list_messages: auto
+  linkedin_send_message: approval
+
+# Which internal tables the database server may touch.
+database:
+  tables:
+    notes:     {read: true,  write: true}
+    contacts:  {read: true,  write: true}
+    reminders: {read: true,  write: false}   # use the reminders tools instead
+    drafts:    {read: true,  write: false}
+    approvals: {read: false, write: false}   # Claude must never read or edit approvals
